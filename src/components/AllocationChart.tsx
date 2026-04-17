@@ -62,7 +62,7 @@ export function AllocationChart({ holdings }: AllocationChartProps) {
                   dataKey="value"
                 />
                 <Tooltip
-                  formatter={(value) => [`${value ?? 0}%`, 'Allocation']}
+                  formatter={(value, name) => [`${value ?? 0}%`, name]}
                   contentStyle={{ borderRadius: '8px', fontSize: '13px' }}
                 />
                 <Legend
