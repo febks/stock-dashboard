@@ -18,7 +18,7 @@ export function DashboardPage() {
   const { data: holdings = [] } = useHoldings()
   const [formOpen, setFormOpen] = useState(false)
   const [editingHolding, setEditingHolding] = useState<Holding | null>(null)
-  const [valuesHidden, setValuesHidden] = useState(false)
+  const [valuesHidden, setValuesHidden] = useState(true)
   const { theme, toggleTheme } = useTheme()
 
   const totalValue = holdings.reduce((sum, h) => sum + (h.currentValue ?? 0), 0)
