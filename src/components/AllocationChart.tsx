@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { PieChart, Pie, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Holding } from '../types'
 
 interface AllocationChartProps {
   holdings: Holding[]
+  isLoading?: boolean
 }
 
 const COLORS = [
@@ -14,8 +16,40 @@ const COLORS = [
   '#818cf8', '#4f46e5', '#7c3aed', '#5b21b6',
 ]
 
-export function AllocationChart({ holdings }: AllocationChartProps) {
+export function AllocationChart({ 
+  holdings, 
+  isLoading 
+}: AllocationChartProps) {
   const [open, setOpen] = useState(true)
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-4 w-4 rounded" />
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col items-center gap-4">
+            <div className="relative flex items-center justify-center">
+              <Skeleton className="h-55 w-55 rounded-full" />
+              <Skeleton className="absolute h-35 w-35 rounded-full bg-card" />
+            </div>
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-1.5">
+                  <Skeleton className="h-3 w-3 rounded-sm" />
+                  <Skeleton className="h-3 w-10" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
 
   if (holdings.length === 0) return null
 

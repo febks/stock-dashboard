@@ -8,8 +8,9 @@ async function fetchHoldings(): Promise<Holding[]> {
 }
 
 export function useHoldings() {
-  return useQuery({
+  const { data, isLoading, ...rest } = useQuery({
     queryKey: ['holdings'],
     queryFn: fetchHoldings,
   })
+  return { data, isLoading, ...rest }
 }

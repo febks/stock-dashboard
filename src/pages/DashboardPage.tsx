@@ -1,21 +1,23 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useHoldings } from '../hooks/useHoldings'
-import { HoldingRow } from '../components/HoldingRow'
 import { AllocationChart } from '../components/AllocationChart'
 import { HoldingForm } from '@/components/HoldingForm'
 import { StatCard } from '@/components/StatCard'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Plus, FileDown, Eye, EyeOff, Moon, Sun, LogOut } from 'lucide-react'
 import { api } from '../api/client'
 import type { Holding } from '../types'
 import { MarketStatusBanner } from '@/components/MarketStatusBanner'
 import { useTheme } from '../hooks/useTheme'
 import { useAuthStore } from '../store/authStore'
+import { HoldingRowContainer } from '@/components/HoldingRowContainer'
 
 export function DashboardPage() {
   const queryClient = useQueryClient()
-  const { data: holdings = [] } = useHoldings()
+  const { data: holdings = [], isLoading } = useHoldings()
   const [formOpen, setFormOpen] = useState(false)
   const [editingHolding, setEditingHolding] = useState<Holding | null>(null)
   const [valuesHidden, setValuesHidden] = useState(true)
@@ -85,36 +87,49 @@ export function DashboardPage() {
         <div>
           <div className="mb-2 flex items-center justify-between">
             <p className="text-xs text-muted-foreground">Overview</p>
-            <button
-              onClick={() => setValuesHidden((v) => !v)}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {valuesHidden ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-              {valuesHidden ? 'Show' : 'Hide'}
-            </button>
+            {!isLoading && (
+              <button
+                onClick={() => setValuesHidden((v) => !v)}
+                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {valuesHidden ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+                {valuesHidden ? 'Show' : 'Hide'}
+              </button>
+            )}
           </div>
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
-            <StatCard label="Total Value" value={`IDR ${totalValue.toLocaleString('id-ID', { maximumFractionDigits: 0 })}`} hidden={valuesHidden} />
-            <StatCard label="Total P&L" value={`IDR ${totalPnl.toLocaleString('id-ID', { maximumFractionDigits: 0 })}`} positive={totalPnl >= 0} hidden={valuesHidden} />
-            <StatCard label="Holdings" value={String(holdings.length)} />
+            {isLoading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="pt-6">
+                    <Skeleton className="h-3.5 w-16 mb-2" />
+                    <Skeleton className="h-6 w-24" />
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              <>
+                <StatCard label="Total Value" value={`IDR ${totalValue.toLocaleString('id-ID', { maximumFractionDigits: 0 })}`} hidden={valuesHidden} />
+                <StatCard label="Total P&L" value={`IDR ${totalPnl.toLocaleString('id-ID', { maximumFractionDigits: 0 })}`} positive={totalPnl >= 0} hidden={valuesHidden} />
+                <StatCard label="Holdings" value={String(holdings.length)} />
+              </>
+            )}
           </div>
         </div>
 
         {/* Chart */}
-        <AllocationChart holdings={holdings} />
+        <AllocationChart 
+          holdings={holdings}
+          isLoading={isLoading}
+        />
 
         {/* Table */}
-        <div className="space-y-2">
-          {holdings.map((h) => (
-            <HoldingRow
-              key={h.id}
-              holding={h}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
-
+        <HoldingRowContainer
+          holdings={holdings}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          isLoading={isLoading}
+        />
       </div>
 
       <HoldingForm
